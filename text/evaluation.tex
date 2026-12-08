@@ -1,0 +1,137 @@
+%% text/evaluation.tex
+%%
+
+%% ==================
+\section{Evaluation}
+\label{sec:Evaluation}
+%% ==================
+
+This section analyses the 128-run June 2024 factorial experiment recorded in the summary file (\texttt{statistical\_\allowbreak summary.json}) and the four matplotlib figures produced by \texttt{evaluation/\allowbreak plot\_\allowbreak results.py}, verifies cross-month robustness against the 128-run August 2024 execution stored in \texttt{all\_\allowbreak results.json}, synthesises outcomes against prior literature, and examines study limitations.
+
+%% ===============================
+\subsection{Experimental Results: June 2024 Evaluation}
+\label{sec:eval_june}
+%% ===============================
+
+Table~\ref{tab:june_results} compiles the exact June 2024 results across all four conditions (C1--C4) and eight random seeds (\texttt{42, 123, 456, 789, 1337, 2024, 999, 7}), alongside the overall per-strategy decision latencies observed in Figure~\ref{fig:eval_pair2}(a). On June 2024 data, Baseline consumes a mean of $109{,}390~\text{gCO}_2\text{eq}$ in C1 and $111{,}460~\text{gCO}_2\text{eq}$ in C2, maintaining 100.0\% SLO compliance on flexible 12-slot workloads and hitting the 40.0\% physical dispatch ceiling on strict 2-slot workloads (C3 and C4).
+
+\begin{table}[htbp]
+\centering
+\caption{June 2024 factorial evaluation and Wilcoxon signed-rank tests ($n = 8$ seeds/cell, $\alpha = 0.05$; Baseline SLO = 100.0\% in C1/C2 and 40.0\% in C3/C4; SLO target $\ge 90\%$).}
+\label{tab:june_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l r c c r l@{}}
+\toprule
+\textbf{Condition} & \textbf{Strat.} & \textbf{Carbon Save} & \textbf{$p_{\text{carbon}}$} & \textbf{Sig.} & \textbf{Mean SLO} & \textbf{Target} \\
+\midrule
+C1 (Flex, High SD)   & TCS  & 21.26\% & 0.0078 & Yes & 100.0\% & Met \\
+C1 (Flex, High SD)   & PCS  & 90.22\% & 0.0078 & Yes &  50.0\% & Missed \\
+C1 (Flex, High SD)   & RLCS & 85.82\% & 0.0078 & Yes & 100.0\% & Met \\
+\midrule
+C2 (Flex, Low SD)    & TCS  & 20.92\% & 0.0156 & Yes & 100.0\% & Met \\
+C2 (Flex, Low SD)    & PCS  & 90.24\% & 0.0078 & Yes &  50.0\% & Missed \\
+C2 (Flex, Low SD)    & RLCS & 86.12\% & 0.0078 & Yes & 100.0\% & Met \\
+\midrule
+C3 (Strict, High SD) & TCS  & 20.60\% & 0.0078 & Yes &  40.0\% & Ceiling \\
+C3 (Strict, High SD) & PCS  & 91.52\% & 0.0078 & Yes &  40.0\% & Ceiling \\
+C3 (Strict, High SD) & RLCS & 91.52\% & 0.0078 & Yes &  40.0\% & Ceiling \\
+\midrule
+C4 (Strict, Low SD)  & TCS  & 20.38\% & 0.0156 & Yes &  40.0\% & Ceiling \\
+C4 (Strict, Low SD)  & PCS  & 91.81\% & 0.0078 & Yes &  40.0\% & Ceiling \\
+C4 (Strict, Low SD)  & RLCS & 91.81\% & 0.0078 & Yes &  40.0\% & Ceiling \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figures~\ref{fig:eval_pair1} and~\ref{fig:eval_pair2} plot the carbon reductions (with standard deviation error bars), SLO compliance against the 90\% target line, mean per-slot decision latencies, and the carbon--SLO trade-off surface across all conditions.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/carbon_reduction.png}
+    \caption{Carbon reduction (\%) vs.\ Baseline.}
+    \label{fig:carbon_reduction}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/slo_compliance.png}
+    \caption{SLO compliance (\%) vs.\ 90\% target.}
+    \label{fig:slo_compliance}
+\end{subfigure}
+\caption{June 2024 carbon reduction and SLO compliance across strategies and conditions.}
+\label{fig:eval_pair1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/latency.png}
+    \caption{Mean per-slot decision latency (ms).}
+    \label{fig:latency}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/summary.png}
+    \caption{Carbon reduction vs.\ SLO trade-off.}
+    \label{fig:summary_tradeoff}
+\end{subfigure}
+\caption{Per-slot decision latency and carbon--SLO Pareto trade-off across all 128 runs.}
+\label{fig:eval_pair2}
+\end{figure}
+
+Three distinct behavioural regimes emerge from the June 2024 data:
+\begin{enumerate}[itemsep=2pt]
+    \item \textit{RLCS achieves the optimal flexible trade-off:} On C1 and C2, RLCS reduces emissions by 85.82\% and 86.12\% ($p = 0.0078$) while achieving 100.0\% SLO compliance at 0.09~ms mean latency. Because the PPO agent was trained with a $-5$ penalty per missed task, it scales capacity aggressively downward toward 1 server once queued tasks are cleared or when remaining deadlines exceed two slots, yet expands cleanly ahead of deadline expiry.
+    \item \textit{PCS exhibits unpenalised slack failure on flexible queues:} Although PCS reports the largest nominal reductions in C1 (90.22\%) and C2 (90.24\%), its SLO compliance drops to 50.0\% (100 of 200 tasks missed in every run). Inspection of \texttt{scalers/pcs.py} explains this exact behaviour: the LP slack variable $\sigma$ enters Constraint~\eqref{eq:pcs_queue} but has zero weight in Objective~\eqref{eq:pcs_obj}. HiGHS therefore minimises carbon trivially by returning $x_0^\star = 1$ server (dispatching 2 tasks/slot across slots 0--9 = 20 tasks) until \texttt{SimulationEngine}'s urgent floor forces 20 servers at slots 10 and 11 (dispatching 80 tasks), leaving the remaining 100 tasks to expire.
+    \item \textit{TCS provides conservative, low-variance reductions:} TCS achieves 21.26\% (C1, $p = 0.0078$) and 20.92\% (C2, $p = 0.0156$) savings with 100.0\% SLO compliance and 0.00~ms decision latency. Because one low-variability June day remained below $100~\text{gCO}_2/\text{kWh}$ across all 48 slots, TCS matched Baseline on that seed (0\% saving), lifting the Wilcoxon $p$-value from $0.0078$ to $0.0156$.
+\end{enumerate}
+
+In strict conditions C3 and C4, all 200 tasks start with a 2-slot deadline while maximum cluster throughput is $20 \times 2 = 40$ tasks/slot. Consequently, 80 tasks (40.0\%) finish in slots 0 and 1 and 120 tasks expire regardless of scaler logic. From slot 2 onward (zero pending tasks), Baseline keeps 20 servers active, TCS cycles between 8 and 20 servers (20.60\% and 20.38\% savings), and both PCS and RLCS drop to 1 server (91.52\% and 91.81\% savings). All four strategies easily satisfy the 500~ms latency limit, with PCS averaging 0.20~ms and RLCS averaging 0.09~ms.
+
+%% ===============================
+\subsection{Cross-Month Replication: August 2024}
+\label{sec:eval_august}
+%% ===============================
+
+To verify behaviour beyond June 2024 without retraining RLCS, Table~\ref{tab:aug_results} summarises the 128-run August 2024 execution recorded in \texttt{results/all\_results.json}.
+
+\begin{table}[htbp]
+\centering
+\caption{August 2024 cross-month replication summary from \texttt{all\_\allowbreak results.json} ($n = 8$ seeds/cell; Baseline mean emissions = $87{,}385.0\text{ gCO}_2\text{eq}$ in C1/C3 and $63{,}150.0\text{ gCO}_2\text{eq}$ in C2/C4).}
+\label{tab:aug_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l r r r r@{}}
+\toprule
+\textbf{Condition} & \textbf{Strat.} & \textbf{Carbon ($\text{gCO}_2\text{eq}$)} & \textbf{Carbon Save} & \textbf{Mean SLO} & \textbf{Latency (ms)} \\
+\midrule
+C1 (Flex, High SD)   & TCS  & 74,830.8 & 14.14\% & 100.0\% & 0.000 \\
+C1 (Flex, High SD)   & PCS  &  7,756.0 & 91.17\% &  50.0\% & 0.208 \\
+C1 (Flex, High SD)   & RLCS & 12,729.3 & 85.50\% & 100.0\% & 0.083 \\
+\midrule
+C2 (Flex, Low SD)    & TCS  & 60,709.5 &  3.31\% & 100.0\% & 0.000 \\
+C2 (Flex, Low SD)    & PCS  &  6,190.4 & 90.31\% &  50.0\% & 0.189 \\
+C2 (Flex, Low SD)    & RLCS &  9,957.1 & 84.43\% & 100.0\% & 0.080 \\
+\midrule
+C3 (Strict, High SD) & TCS  & 75,048.3 & 13.92\% &  40.0\% & 0.000 \\
+C3 (Strict, High SD) & PCS  &  7,737.0 & 91.16\% &  40.0\% & 0.269 \\
+C3 (Strict, High SD) & RLCS &  7,737.0 & 91.16\% &  40.0\% & 0.078 \\
+\midrule
+C4 (Strict, Low SD)  & TCS  & 60,709.5 &  3.31\% &  40.0\% & 0.000 \\
+C4 (Strict, Low SD)  & PCS  &  5,888.8 & 90.74\% &  40.0\% & 0.188 \\
+C4 (Strict, Low SD)  & RLCS &  5,888.8 & 90.74\% &  40.0\% & 0.080 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+August 2024 replicates the June patterns closely while exposing a sharp sensitivity in fixed thresholds: because August low-variability days have lower mean grid carbon intensity (Baseline $63{,}150~\text{gCO}_2\text{eq}$ vs.\ $111{,}460$ in June), grid intensity stays mostly below TCS's $100~\text{gCO}_2/\text{kWh}$ threshold, dropping TCS savings to just 3.31\% in C2 and C4. In contrast, RLCS generalises cleanly without retraining, retaining 85.50\% (C1) and 84.43\% (C2) reductions with 100.0\% SLO compliance at 0.080~ms mean latency.
+
+%% ===============================
+\subsection{Discussion, Synthesis, and Limitations}
+\label{sec:eval_discussion}
+%% ===============================
+
+These empirical findings answer RQ1--RQ4 and illuminate key claims from Section~\ref{sec:rw}. First, every carbon-aware strategy achieves statistically significant carbon reductions across both June ($p \le 0.0156$) and August 2024 (RQ1, RQ4). Second, comparing TCS against RLCS directly qualifies \citet{sukprasert2024limitations}: while simple static thresholds (TCS) perform consistently when grid intensities straddle calibration bands (20.4--21.3\% in June), they lose effectiveness when grid carbon intensity drops below fixed thresholds (3.31\% in August C2/C4), whereas RLCS dynamically scales capacity to 1 server when queues empty, saving over $4\times$ more emissions without violating flexible SLOs. Third, PCS's 50.0\% SLO collapse demonstrates empirically why \citet{gari2021reinforcement} and \citet{qiu2023aware} stress objective and constraint alignment: omitting the slack penalty in an LP solver causes degenerate minimum-capacity behaviour that relies entirely on safety overrides. Finally, relative to \citet{hanafy2023carbonscaler}, this study shows how an explicit urgent-task safety floor (\texttt{min\_for\_urgent}) interacts with elasticity policies under strict SLO bounds.
+
+Six limitations bound the current simulation design: (1) omitting the slack penalty weight $\lambda$ in \texttt{PCSScaler}'s objective prevented fair comparison of forecast-based MPC against RLCS; (2) \texttt{generate\_tasks()} admits all 200 tasks at slot~0 rather than distributing arrivals across the day, causing empty queues after slot~2 in C3/C4 and artificially boosting RLCS/PCS strict-condition savings above 90\%; (3) \texttt{scalers/rlcs.py} hardcodes \texttt{slo\_rate = 1.0} at inference rather than tracking live slot SLOs; (4) RLCS is trained on a single May 2024 day; (5) emissions scale linearly with server count ($I_t \cdot s_t$) rather than modelling non-linear server power \citep{beloglazov2012energy}; and (6) synthetic uniform durations ($1\text{--}3$ slots) abstract heterogeneous production cluster traces and container spin-up delays.

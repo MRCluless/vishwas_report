@@ -1,0 +1,74 @@
+%% text/conclusion.tex
+%%
+
+%% ==================
+\section{Conclusion and Future Work}
+\label{sec:Conclusion}
+%% ==================
+
+This section summarises answers to RQ1--RQ4, audits research objective attainment, outlines deployment guidelines and implications, and identifies targeted improvements for follow-up work.
+
+%% ==============================
+\subsection{Summary and Objective Attainment}
+\label{sec:conc_summary}
+%% ==============================
+
+This project examined whether integrating real-time grid carbon intensity signals into cloud auto-scaling reduces operational emissions without compromising service-level objectives. Evaluating TCS, PCS, and RLCS against a fixed 20-server Baseline across 128 June 2024 runs and a 128-run August 2024 replication answered all four research questions:
+
+For RQ1 and RQ4, all three carbon-aware strategies achieved statistically significant emission reductions across every June 2024 condition ($p = 0.0078$ across all RLCS, PCS, and high-variability TCS cells; $p = 0.0156$ for low-variability TCS cells). For RQ2, RLCS achieved 85.82--86.12\% reductions on flexible workloads and 91.52--91.81\% under post-expiry strict workloads, while TCS achieved 20.38--21.26\% in June (dropping to 3.31\% under cleaner August low-variability grids). For RQ3, RLCS provided the best overall trade-off on flexible queues (100.0\% SLO compliance and 0.09~ms latency), TCS maintained 100.0\% flexible SLO at 0.00~ms latency with lower savings, and PCS dropped to 50.0\% SLO on flexible queues (0.20~ms latency) because slack was unpenalised in its LP objective. Table~\ref{tab:objective_attainment} audits attainment of Objectives 1--5.
+
+\begin{table}[htbp]
+\centering
+\caption{Audit of research objective attainment.}
+\label{tab:objective_attainment}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{3.9cm}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Objective} & \textbf{Deliverable} & \textbf{Location} & \textbf{Outcome} \\
+\midrule
+Objective 1 & Critical literature review & Section~\ref{sec:rw} & Achieved: Reviewed 32 works ($\ge 25$ target) across 5 themes and defined the intra-site SLO elasticity gap. \\
+Objective 2 & TCS, PCS, RLCS design & Section~\ref{sec:Design} & Achieved: Specified all 3 controllers under the uniform \texttt{decide(state)} interface. \\
+Objective 3 & Python simulator \& UI & Section~\ref{sec:Implementation} & Achieved: Built simulator, NESO fetchers, \texttt{CarbonScalerEnv}, and Flask dashboard. \\
+Objective 4 & $2\times2$ factorial evaluation & Section~\ref{sec:Evaluation} & Achieved: Executed 128 June runs (Wilcoxon $p \le 0.0156$) and 128 August replication runs. \\
+Objective 5 & Operator guidelines & Section~\ref{sec:conc_guidelines} & Achieved: Derived deployment rules and diagnosed LP slack constraints. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ==============================
+\subsection{Deployment Guidelines and Implications}
+\label{sec:conc_guidelines}
+%% ==============================
+
+Table~\ref{tab:operator_guidelines} maps the empirical evidence to operator deployment choices. Practically, the results show that RL-based scaling (RLCS) delivers high emission reductions (over 85\% vs.\ fixed provisioning) with sub-millisecond inference (0.09~ms) when paired with an asymmetric missed-task penalty and an urgent-deadline safety floor. Meanwhile, static threshold rules (TCS) remain attractive as a zero-training fallback, though thresholds require periodic seasonal recalibration so cleaner grids do not bypass scaling bands as seen in August 2024. Academically, PCS's 50.0\% flexible SLO outcome provides a concrete caution for operations-research cloud controllers: feasibility slack variables in receding-horizon LPs must be weighted cleanly against carbon terms, and batch-arrival benchmarks should spread arrivals across the simulation horizon to avoid post-slot-2 queue depletion.
+
+\begin{table}[htbp]
+\centering
+\caption{Practical strategy selection guidelines for cloud operators.}
+\label{tab:operator_guidelines}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{2.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operational Scenario} & \textbf{Strategy} & \textbf{Engineering Rationale} \\
+\midrule
+Flexible batch workloads; RL pipeline available & \textbf{RLCS (PPO)} & Saves $\sim$85.8\% (June) and $\sim$85.5\% (August) with 100\% SLO compliance and 0.09~ms latency. \\
+Simple deployment without ML or solver stack & \textbf{TCS (Recalibrated)} & Saves $\sim$21\% when thresholds match local grid quantiles; requires seasonal band tuning. \\
+Forecast-driven LP / MPC pipelines & \textbf{Penalised PCS} & Do not deploy without adding a large slack penalty $\lambda\sigma$ to Objective~\eqref{eq:pcs_obj} and per-task deadline bounds. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ==============================
+\subsection{Future Work}
+\label{sec:conc_future}
+%% ==============================
+
+Six technical extensions directly address the limitations identified in Section~\ref{sec:eval_discussion}:
+\begin{enumerate}[itemsep=2pt]
+    \item \textit{Penalised slack and deadline-indexed PCS:} Adding a steep penalty $\lambda\sigma$ to Objective~\eqref{eq:pcs_obj} and age-bucketed deadline constraints in \texttt{scalers/pcs.py} to restore 100\% flexible SLO compliance.
+    \item \textit{Distributed arrival processes and real trace replay:} Updating \texttt{generate\_tasks()} to sample continuous Poisson or production cluster arrivals across all 48 slots rather than batching 200 tasks at slot~0.
+    \item \textit{Dynamic inference SLO feedback and multi-season training:} Passing live rolling \texttt{slo\_rate} inside \texttt{scalers/rlcs.py} and training PPO across multi-season May--December NESO traces.
+    \item \textit{Non-linear server power modelling:} Incorporating idle-plus-utilisation power curves calibrated against SPECpower\footnote{SPECpower\_ssj2008 benchmark methodology: \url{https://www.spec.org/power_ssj2008/}.} measurements instead of linear $I_t \cdot s_t$.
+    \item \textit{Joint spatial--temporal Kubernetes integration:} Deploying RLCS as a Kubernetes HPA custom metric adapter paired with cross-region routing \citep{radovanovic2022carbon,bahreini2024caspian}.
+    \item \textit{Live NESO forecast streaming:} Connecting the Flask dashboard (\texttt{server.py}) to scheduled live NESO updates for continuous real-time cluster operation.
+\end{enumerate}

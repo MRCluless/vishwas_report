@@ -1,0 +1,128 @@
+%% text/design.tex
+%%
+
+%% ==============================
+\section{Design Specification}
+\label{sec:Design}
+%% ==============================
+
+To compare heterogeneous scaling policies under identical workload and grid conditions, the simulator uses a decoupled five-layer architecture and the Strategy design pattern. This section specifies the system architecture, simulation mechanics, and mathematical formulations of all four scalers.
+
+%% ==============================
+\subsection{Five-Layer Modular System Architecture}
+\label{sec:design_arch}
+%% ==============================
+
+The software platform is organised into five layers with narrow interfaces (Figure~\ref{fig:architecture}):
+\begin{enumerate}[itemsep=2pt]
+    \item \textit{Layer 1 (Data Acquisition):} Monthly carbon JSON archives in \texttt{data/} retrieved from the UK NESO API via \texttt{fetch\_carbon.py} and \texttt{data/\allowbreak fetch\_\allowbreak carbon\_data.py}.
+    \item \textit{Layer 2 (Simulation Core, \texttt{simulation/}):} \texttt{SimulationEngine} runs the 48-slot evaluation loop and \texttt{generate\_tasks()}, while \texttt{CarbonScalerEnv} exposes the Gymnasium training environment \citep{towers2024gymnasium}.
+    \item \textit{Layer 3 (Scaler Plugins, \texttt{scalers/}):} Four interchangeable classes---\texttt{BaselineScaler}, \texttt{TCSScaler}, \texttt{PCSScaler}, and \texttt{RLCSScaler}---all implement \texttt{decide(state) -> int}.
+    \item \textit{Layer 4 (Experimentation and Analysis, \texttt{evaluation/}):} \texttt{run\_experiments.py} runs the 128-trial factorial suite, \texttt{statistical\_tests.py} computes Wilcoxon tests, and \texttt{plot\_results.py} generates the four summary figures.
+    \item \textit{Layer 5 (Live Dashboard, \texttt{server.py}):} A Flask service exposing \texttt{/api/results}, \texttt{/api/progress}, and \texttt{/api/run} to trigger and monitor monthly evaluations from \texttt{dashboard/index.html}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.48cm and 0.45cm,
+    layer/.style={rectangle, draw=black!75, fill=blue!5, rounded corners=3pt, minimum width=13.2cm, minimum height=0.95cm, align=center, font=\footnotesize},
+    plugin/.style={rectangle, draw=black!75, fill=green!7, rounded corners=2pt, minimum width=2.9cm, minimum height=0.82cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+\node[layer] (L1) {\textbf{Layer 1: Data Acquisition (\texttt{data/}, \texttt{fetch\_carbon.py})}\\NESO Carbon Intensity API $\to$ Monthly JSON Archives (May, June, August 2024)};
+\node[layer, below=of L1] (L2) {\textbf{Layer 2: Simulation Core (\texttt{simulation/})}\\ \texttt{SimulationEngine} (48 slots, FIFO, \texttt{min\_for\_urgent} floor) \quad|\quad \texttt{CarbonScalerEnv}};
+
+\node[rectangle, draw=black!75, dashed, fill=gray!5, rounded corners=3pt, minimum width=13.2cm, minimum height=1.95cm, below=0.52cm of L2] (L3box) {};
+\node[anchor=north, font=\footnotesize] at ([yshift=-0.10cm]L3box.north) {\textbf{Layer 3: Scaler Plugins (\texttt{scalers/}) --- Uniform \texttt{decide(state) -> int} Interface}};
+
+\node[plugin, anchor=south] (BL)   at ([xshift=-4.75cm, yshift=0.14cm]L3box.south) {\texttt{BaselineScaler}\\Fixed $s_t=20$};
+\node[plugin, anchor=south] (TCS)  at ([xshift=-1.58cm, yshift=0.14cm]L3box.south) {\texttt{TCSScaler}\\3-Band Threshold};
+\node[plugin, anchor=south] (PCS)  at ([xshift=1.58cm, yshift=0.14cm]L3box.south) {\texttt{PCSScaler}\\12-Slot LP (HiGHS)};
+\node[plugin, anchor=south] (RLCS) at ([xshift=4.75cm, yshift=0.14cm]L3box.south) {\texttt{RLCSScaler}\\PPO Policy (SB3)};
+
+\node[layer, below=0.52cm of L3box] (L4) {\textbf{Layer 4: Evaluation (\texttt{evaluation/}) \& Layer 5: Dashboard (\texttt{server.py})}\\ \texttt{run\_experiments.py} $\to$ \texttt{statistical\_tests.py} $\to$ \texttt{plot\_results.py} \quad|\quad Flask Live UI};
+
+\draw[arr] (L1) -- (L2);
+\draw[arr] (L2) -- node[right, font=\scriptsize] {passes \texttt{state}} (L3box);
+\draw[arr] (L3box) -- node[right, font=\scriptsize] {metrics per run} (L4);
+\end{tikzpicture}
+\caption{Modular five-layer architecture and Strategy pattern plugin interface.}
+\label{fig:architecture}
+\end{figure}
+
+%% ==============================
+\subsection{Simulation Engine Mechanics}
+\label{sec:design_engine}
+%% ==============================
+
+Each run simulates one 24-hour day across $T = 48$ half-hourly slots $t \in \{0,\dots,47\}$ using 200 initial pending tasks (\texttt{num\_tasks=200}), maximum cluster capacity $S_{\max} = 20$ servers, and processing capacity $C_{\text{srv}} = 2$ tasks per server per slot. At slot $t$, the engine constructs a seven-key \texttt{state} dictionary containing \texttt{carbon\_actual}, \texttt{carbon\_forecast}, \texttt{queue\_depth}, \texttt{slot\_idx}, \texttt{slots\_remaining}, \texttt{max\_servers}, and \texttt{carbon\_slots}, and records wall-clock latency for \texttt{servers = scaler.decide(state)}.
+
+To safeguard imminent tasks, \texttt{SimulationEngine.run()} computes an urgent-task floor before executing dispatch:
+\begin{equation}
+    u_t = \sum_{\tau \in Q_t} \mathbb{I}(d_\tau \le 2), \qquad
+    s_t^{\text{eff}} = \min\!\Big(20,\; \max\!\big(1,\; s_t^{\text{raw}},\; \lfloor u_t / 2 \rfloor\big)\Big),
+\end{equation}
+where $Q_t$ is the pending queue and $d_\tau$ is task $\tau$'s remaining deadline in slots. Capacity $2 s_t^{\text{eff}}$ is then used to dequeue tasks strictly in FIFO order, remaining tasks have $d_\tau$ decremented by 1 (evicting any task with $d_\tau \le 0$ as missed), and slot emissions $I_t \cdot s_t^{\text{eff}}$ are accumulated (Figure~\ref{fig:sim_loop}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.38cm and 0.50cm,
+    stepbox/.style={rectangle, draw=black!75, fill=orange!6, rounded corners=3pt, minimum width=3.55cm, minimum height=0.88cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+\node[stepbox] (S1) {1.\ Build \texttt{state} dict \&\\call \texttt{scaler.decide(state)}};
+\node[stepbox, right=of S1] (S2) {2.\ Apply urgent floor\\$s_t^{\text{eff}} = \max(s_t, \lfloor u_t/2\rfloor)$};
+\node[stepbox, right=of S2] (S3) {3.\ Dispatch FIFO up to\\capacity $2 \cdot s_t^{\text{eff}}$ tasks};
+\node[stepbox, below=0.58cm of S3] (S4) {4.\ Decrement $d_\tau$ by 1\\\& evict tasks with $d_\tau \le 0$};
+\node[stepbox, left=of S4] (S5) {5.\ Accumulate carbon\\$C_{\text{total}} \mathrel{+}= I_t \cdot s_t^{\text{eff}}$};
+\node[stepbox, left=of S5] (S6) {6.\ Record latency \&\\advance $t \leftarrow t+1$};
+
+\draw[arr] (S1) -- (S2);
+\draw[arr] (S2) -- (S3);
+\draw[arr] (S3) -- (S4);
+\draw[arr] (S4) -- (S5);
+\draw[arr] (S5) -- (S6);
+\draw[arr] (S6.north) -- (S1.south);
+\end{tikzpicture}
+\caption{Per-slot execution loop inside \texttt{SimulationEngine.run()} ($t = 0, \dots, 47$).}
+\label{fig:sim_loop}
+\end{figure}
+
+%% ==============================
+\subsection{Strategy Design Specifications}
+\label{sec:design_strategies}
+%% ==============================
+
+\subsubsection{Baseline (BL) and Threshold Carbon Scaler (TCS)}
+The Baseline controller returns $s_t^{\text{BL}} = 20$ at every slot regardless of carbon intensity. \texttt{TCSScaler} applies a three-band piecewise-constant mapping over \texttt{carbon\_actual} ($I_t$):
+\begin{equation}
+    s_t^{\text{TCS}}(I_t) =
+    \begin{cases}
+        20 \; (100\%) & \text{if } I_t < 100~\text{gCO}_2/\text{kWh}, \\
+        14 \; (70\%)  & \text{if } 100 \le I_t < 200~\text{gCO}_2/\text{kWh}, \\
+        8  \; (40\%)  & \text{if } I_t \ge 200~\text{gCO}_2/\text{kWh}.
+    \end{cases}
+\end{equation}
+The 8-server minimum ensures at least 16 tasks/slot capacity even during high-carbon periods.
+
+\subsubsection{Predictive Carbon Scaler (PCS)}
+\texttt{PCSScaler} solves a 12-slot receding-horizon linear programme ($h = 12$, repeating the final available forecast at end-of-day) via PuLP~4.x and HiGHS \citep{huangfu2018parallelizing}:
+\begin{align}
+    \min_{x_0,\dots,x_{11},\,\sigma} \quad & \sum_{i=0}^{11} \hat{I}_{t+i} \cdot x_i \label{eq:pcs_obj} \\
+    \text{subject to} \quad & 1 \le x_i \le 20, \quad \forall\, i \in \{0,\dots,11\}, \label{eq:pcs_bounds} \\
+    & \sum_{i=0}^{11} 2\,x_i + \sigma \ge q_t, \qquad \sigma \ge 0, \label{eq:pcs_queue}
+\end{align}
+returning $s_t^{\text{PCS}} = \text{round}(x_0^\star)$ clamped to $[1,20]$. As implemented in \texttt{scalers/pcs.py}, the slack variable $\sigma$ appears in Constraint~\eqref{eq:pcs_queue} to guarantee LP feasibility, but carries zero penalty weight in Objective~\eqref{eq:pcs_obj}. Consequently, HiGHS sets $x_i^\star = 1$ until \texttt{SimulationEngine}'s urgent-task floor overrides $s_t$ near deadline expiration; this implementation detail is analysed quantitatively in Section~\ref{sec:Evaluation}.
+
+\subsubsection{Reinforcement Learning Carbon Scaler (RLCS)}
+RLCS formulates scheduling as an MDP inside \texttt{CarbonScalerEnv} \citep{towers2024gymnasium}. The five-dimensional observation vector normalises all telemetry to $[0,1]$:
+\begin{equation}
+    o_t = \left[\frac{I_t}{400},\; \frac{\hat{I}_{t+1}}{400},\; \frac{\bar{I}_{t+1:t+6}}{400},\; \frac{q_t}{200},\; \text{slo\_rate}\right],
+\end{equation}
+where \texttt{slo\_rate} tracks the rolling 10-slot completion ratio during training and is passed as $1.0$ during deterministic evaluation in \texttt{scalers/rlcs.py}. Action $a_t \in \{0,\dots,19\}$ maps to $s_t = a_t + 1$ servers, and the reward function penalises emissions alongside missed tasks:
+\begin{equation}
+    r_t = -\frac{I_t \cdot s_t}{10000} - 5 \cdot \text{slot\_missed}_t.
+\end{equation}
+Training runs for $100{,}000$ timesteps on May 2024 day~1 (48 slots, 200 flexible tasks) using Stable-Baselines3 PPO \citep{raffin2021stable,schulman2017ppo} (\texttt{MlpPolicy}, learning rate $3\times10^{-4}$, \texttt{n\_steps=512}, \texttt{batch\_size=64}) and saves the frozen weights to \texttt{results/rlcs\_model.zip}.

@@ -1,0 +1,79 @@
+%% text/methodology.tex
+%%
+
+%% ==============================
+\section{Methodology}
+\label{sec:Methodology}
+%% ==============================
+
+Evaluating competing carbon-aware auto-scalers requires isolating controller behaviour from workload randomness and grid variation. This section justifies the research methodology, considers alternative designs, defines the $2\times2$ factorial experiment, documents real grid and task data generation, and details the statistical tests.
+
+%% ==============================
+\subsection{Research Approach and Alternative Methodologies}
+\label{sec:meth_philosophy}
+%% ==============================
+
+This research adopts a positivist, deductive experimental computer science methodology \citep{wohlin2012experimentation}, testing propositions derived from Section~\ref{sec:rw} against quantitative simulation evidence. Three evaluation paradigms were weighed before choosing trace-driven simulation:
+\begin{enumerate}[itemsep=2pt]
+    \item \textit{Live public cloud trials:} Deploying four controllers onto commercial Kubernetes clusters provides ecological realism \citep{hanafy2023carbonscaler}, but running 128 controlled factorial trials incurs substantial cost, risks breaching strict SLOs, and cannot replay identical real-time grid carbon traces across competing policies.
+    \item \textit{Analytical queueing models:} Closed-form queueing and Lyapunov formulations \citep{yang2022carbon} offer analytical bounds without simulation runtime, yet rely on stationary arrival assumptions that abstract discrete slot bursts and real forecast profiles.
+    \item \textit{Trace-driven deterministic simulation (selected):} Consistent with \citet{beloglazov2012energy}, \citet{wiesner2021lets}, and \citet{sukprasert2024limitations}, deterministic trace replay guarantees identical task sequences and half-hourly carbon profiles for every strategy in a paired condition-seed cell.
+\end{enumerate}
+
+Within simulation, 30-minute slot-based replay was selected over sub-second discrete-event co-simulation \citep{wiesner2024vessim} because it aligns one-to-one with the UK NESO API cadence and enables 100,000 RL training timesteps plus 128 evaluation runs to execute reproducibly in seconds.
+
+%% ==============================
+\subsection{Justification of Control Strategy Families}
+\label{sec:meth_strategies}
+%% ==============================
+
+Three controllers span the complexity spectrum in auto-scaling surveys \citep{loridobotran2014review,qu2018autoscaling}. TCS adopts proportional three-band thresholds over binary suspend-resume \citep{wiesner2021lets} to maintain continuous queue throughput at sub-millisecond overhead. PCS uses a continuous 12-slot linear programme solved via HiGHS \citep{huangfu2018parallelizing} rather than integer MILP \citep{wang2022electricity} or metaheuristics \citep{panwar2022systematic} to keep per-slot solve latency well under 1~ms. RLCS uses Proximal Policy Optimisation (PPO) \citep{schulman2017ppo} rather than tabular Q-learning \citep{gari2021reinforcement} because PPO's clipped objective converges reliably over continuous normalised grid and queue observations.
+
+%% ==============================
+\subsection{Experimental Design: \texorpdfstring{$2\times2$}{2x2} Factorial Structure}
+\label{sec:meth_factorial}
+%% ==============================
+
+A $2\times2$ fully crossed factorial design tests two independent variables (Table~\ref{tab:factorial_design}). Factor~A (Task Flexibility) contrasts flexible batch workloads (12-slot / 6-hour deadlines) against strict latency-sensitive workloads (2-slot / 1-hour deadlines). Factor~B (Grid Carbon Variability) contrasts the top 10 highest-variability days of June 2024 (ranked by intraday standard deviation of actual carbon intensity) against the bottom 10 lowest-variability days.
+
+Within each condition (C1--C4), all four strategies (Baseline, TCS, PCS, RLCS) are evaluated across eight random seeds (\texttt{42, 123, 456, 789, 1337, 2024, 999, 7}), mapping each seed deterministically to a condition day via \texttt{days[seed \% 10]}. This produces $4 \times 4 \times 8 = 128$ paired runs for the primary June 2024 evaluation, supplemented by a 128-run cross-month replication on August 2024 telemetry.
+
+\begin{table}[htbp]
+\centering
+\caption{Structure of the $2\times2$ factorial experimental design ($4 \times 4 \times 8 = 128$ runs per month).}
+\label{tab:factorial_design}
+\small
+\begin{tabularx}{\textwidth}{@{}llp{2.3cm}p{2.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Cond.} & \textbf{Flexibility} & \textbf{Deadline} & \textbf{Variability} & \textbf{Expected Outcome} \\
+\midrule
+C1 & High (Batch)  & 12 slots (6~h) & Top 10 high-SD days    & Strongest abatement: large deferral window and wide carbon spread \\
+C2 & High (Batch)  & 12 slots (6~h) & Bottom 10 low-SD days  & Moderate abatement: deferral window exists despite flatter carbon curve \\
+C3 & Low (Strict)  & 2 slots (1~h)  & Top 10 high-SD days    & Tight SLO constraint limits deferral despite strong grid signal \\
+C4 & Low (Strict)  & 2 slots (1~h)  & Bottom 10 low-SD days  & Most constrained cell: tight deadlines and flat grid curve \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ==============================
+\subsection{Data Collection, Workloads, and Metrics}
+\label{sec:meth_data}
+%% ==============================
+
+Real half-hourly actual and forecast carbon intensity records ($\text{gCO}_2\text{eq/kWh}$) are fetched from the UK NESO Carbon Intensity API (CC BY 4.0) and cached as monthly JSON files. May 2024 data ($1{,}488$ slots; range $35\text{--}221~\text{gCO}_2/\text{kWh}$, mean $124.3$) is reserved strictly for RLCS training on day~1 (first 48 slots), whereas June 2024 ($1{,}409$ slots; 29 complete 48-slot days; range $14\text{--}207~\text{gCO}_2/\text{kWh}$, mean $99.3$) serves as unseen evaluation data, alongside August 2024 ($1{,}488$ slots) for cross-month verification.
+
+For each condition--seed cell, \texttt{generate\_tasks()} generates 200 seeded tasks with uniform execution duration $1\text{--}3$ slots and deadline counter initialised to 12 (flexible) or 2 (strict), ensuring all four strategies face identical task profiles. Four metrics are recorded per run:
+\begin{align}
+    C_{\text{total}} &= \sum_{t=0}^{47} I_t \cdot s_t, &
+    CR &= \frac{C_{\text{baseline}} - C_{\text{strategy}}}{C_{\text{baseline}}} \times 100, \\
+    \text{SLO} &= \frac{N_{\text{dispatched}}}{200} \times 100, &
+    L_{\text{mean}} &= \frac{1}{48}\sum_{t=0}^{47} \Delta t_{\text{decide},t} \times 1000\text{ ms},
+\end{align}
+where $I_t$ is slot actual carbon intensity and $s_t \in [1, 20]$ is provisioned server count.
+
+%% ==============================
+\subsection{Statistical Analysis and Ethical Considerations}
+\label{sec:meth_stats}
+%% ==============================
+
+Because $n = 8$ paired observations per condition--strategy cell is small for parametric normality assumptions, pairwise carbon and SLO comparisons against Baseline are tested using the two-sided non-parametric Wilcoxon signed-rank test \citep{wilcoxon1945individual} via \texttt{scipy.stats.wilcoxon} at $\alpha = 0.05$. With $n = 8$ paired seeds, unanimous dominance yields $p = 0.0078$, whereas a single tied zero-difference pair yields $p = 0.0156$. A 90\% SLO compliance target is tracked per condition. Only public open-licence NESO telemetry and synthetic seeded tasks are processed, involving zero personal data or human subjects, consistent with the NCI School of Computing Ethics Declaration.

@@ -1,0 +1,117 @@
+\documentclass[12pt,a4paper]{article}
+
+%% -------------------------------
+%% NCI MSc Research Project Template
+%% -------------------------------
+
+% Project Type Switch -- change if and only if doing an industry Internship
+\newif\ifindustry
+\industryfalse
+% \industrytrue
+
+%% ---------------------------------
+%% |      Additional packages      |
+%% ---------------------------------
+
+\usepackage[british,UKenglish]{babel}  %% Language
+\usepackage[a4paper, margin=1in]{geometry} %% margins
+\usepackage[round,authoryear]{natbib} %% Harvard referencing (dcu.bst)
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{lastpage}
+\usepackage{datetime}
+\usepackage[bookmarks=true, colorlinks=false]{hyperref} % Links - must be last package
+
+%% Compatibility helpers for Harvard dcu.bst with natbib
+\providecommand{\harvardurl}[1]{\url{#1}}
+\providecommand{\harvardand}{\&}
+
+\DeclareGraphicsExtensions{.pdf,.png,.jpg}
+\graphicspath{{./figures/}{./logos/}}
+
+%% ---------------------------------
+%% | Information about the report  |
+%% ---------------------------------
+
+\newcommand{\mytype}{MSc Research Practicum}
+\newcommand{\mystream}{Cloud Computing}
+
+\newcommand{\myname}{Vishwas Dubey}
+\newcommand{\studentID}{X24197360}
+\newcommand{\mytitle}{Carbon-Aware Cloud Elasticity: Adaptive Resource Scaling Driven by Grid Carbon Intensity}
+
+\newcommand{\supervisor}{[Supervisor Name]}
+\newcommand{\supervisortwo}{XXX} % for Internship with a clear supervisor only
+
+%% -------------------------------
+%% |  Information for PDF file   |
+%% -------------------------------
+\hypersetup{
+ pdfauthor={\myname},
+ pdftitle={\mytitle},
+ pdfsubject={\mytype},
+ pdfkeywords={\mystream}
+}
+
+%% ---------------------------------
+%% | ToDo Marker - only for draft! |
+%% ---------------------------------
+\setlength{\marginparwidth}{20mm}
+\newcommand{\margtodo}{\marginpar{\textbf{\textcolor{red}{ToDo}}}{}}
+\newcommand{\todo}[1]{{\textbf{\textcolor{red}{(\margtodo{}#1)}}}{}}
+
+\hyphenation{
+  car-bon-a-ware
+  au-to-scal-ing
+  hy-per-pa-ra-me-ters
+  re-ce-ding
+  de-ter-min-is-tic
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Here, main document begins  %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\include{titlepage}
+
+%% -----------------
+%% |   Main part   |
+%% -----------------
+
+\title{\mytitle}%
+\author{\myname \\ \studentID}%
+\date{}
+\maketitle
+
+\pagestyle{plain}
+\pagenumbering{arabic}
+
+\input{text/abstract}
+\input{text/introduction}
+\input{text/relatedwork}
+\input{text/methodology}
+\input{text/design}
+\input{text/implementation}
+\input{text/evaluation}
+\input{text/conclusion}
+
+%% --------------------
+%% |   Bibliography   |
+%% --------------------
+
+\bibliographystyle{dcu}
+\bibliography{refs}
+
+\end{document}

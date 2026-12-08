@@ -1,0 +1,4 @@
+# Words the spell checker accepts in this project, one per line.
+# Written by KernTeX ("Add to project dictionary"); you can edit it.
+intra
+intrasite

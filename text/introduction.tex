@@ -1,0 +1,55 @@
+%% text/introduction.tex
+%%
+
+%% ==============================
+\section{Introduction}
+\label{sec:Introduction}
+%% ==============================
+
+From Low latency web APIs and enterprise backends to large scale batch pipelines, Cloud Computing serves as a backbone for all of them \citep{masanet2020recalibrating}. Around 200 to 250 TWh of electricity was consumed by global data centers in 2022 and the demand only seems to grow. Data centers in Ireland serving hyperscale clustering services are projected to consume around 32\% of national electricity by 2026 \citep{iea2023datacentres}, which draws attention from grid operators and climate policymakers.
+
+Electricity grid carbon intensity is measured in grams of $\text{CO}_2$ equivalent per kilowatt hour ($\text{gCO}_2\text{eq/kWh}$), changes continously with the real time mix \citep{wiesner2021lets, dodge2022measuring}. In the Great Britain grid tracked by the National Energy System Operator (NESO) Carbon Intensity API, half hourly intensity ranges from under $50\text{gCO}_2/\text{kWh}$ during windy overnights to over $300\text{gCo}_2/\text{kWh}$ calm evenings. Therefore, testing the same workload at the same site can result in different emissions depending on when the it is scaled \citep{radovanovic2022carbon}.
+
+Industry auto scalers like Kubernetes Horizontal Pod Autoscalers (HPA), AWS Auto Scaling Groups and Azure Virtual Machine Scale sets, ignore this. Resoruces are provisioned primarily based on CPU utilization, memory pressure, latency and queue depth and completely ignores carbon intensity. Existing system work such as \citep{hanafy2023carbonscaler} (\textit{CarbonScaler}) shows that proportional carbon scaling can save up to 51\% on batch jobs, while \citep{wiesner2021lets} showed binary temporal shifting.
+However, existing work has its main focus on a single strategy.
+
+%% ==============================
+\subsection{Research Questions and Hypotheses}
+\label{sec:research_questions}
+%% ==============================
+This research studies if cloud auto scaling can reduce carbon emissions without affecting service level objectives by integrating real time grid carbon intensity signals.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*:}, leftmargin=3.2em, itemsep=2pt]
+    \item Will there be a reduction in total emissions per simulation?
+    \item Under which workload flexibility and grid carbon variability conditions does each control strategy achieve its greatest emission reduction?
+    \item What is the trade-off between carbon reduction, SLO compliance rate, and decision latency across different controllers?
+    \item Are the observed carbon reductions statistically significant at $\alpha = 0.05$ across repeated seeded trials?
+\end{enumerate}
+
+The null hypothesis $H_0$ states that the median paired carbon reduction relative to the fixed baseline equals zero ($\tilde{\Delta C} = 0$), against the alternative $H_1$ that carbon aware elasticity yields strictly positive reductions ($\tilde{\Delta C} > 0$).
+
+%% ==============================
+\subsection{Research Objectives}
+\label{sec:research_objectives}
+%% ==============================
+
+Five objectives of this research:
+\begin{enumerate}[label=\textbf{Objective \arabic*:}, leftmargin=5.8em, itemsep=2pt]
+    \item Critical review of existing literature on sustainability in cloud, carbon aware shifting, elasticity, optimization and intrasite SLO gap.
+    \item Design carbon aware elasticity plugins based on a standard interface.
+    
+    \item Implement a simulation in Python using real workloads and a live monitoring dashboard.
+    \item Conduct a $2\times2$ factorial evaluation crossing task deadline flexibility (12-slot vs.\ 2-slot) with June 2024 carbon variability across eight random seeds (128 runs) using Wilcoxon signed rank tests.
+    \item Develop practical strategy selection guidelines and identify architectural safeguards required for safe deployment.
+\end{enumerate}
+
+%% ==============================
+\subsection{Contributions and Report Structure}
+\label{sec:contributions}
+%% ==============================
+The main contribution of this research is a statistically validated comparison of reactive threshold bans. Secondary contributions include a reusable Python simulator and a live dashboard.
+
+The remainder of the report proceeds as follows. Section~\ref{sec:rw} reviews 32 scholarly and policy works across five themes. Section~\ref{sec:Methodology} justifies the experimental methodology, factorial design, data preparation, and statistical tests. Section~\ref{sec:Design} specifies the system architecture and mathematical formulations. Section~\ref{sec:Implementation} documents the Python codebase and engineering safeguards. Section~\ref{sec:Evaluation} analyses the June and August 2024 results, plots, and study limitations, and Section~\ref{sec:Conclusion} summarises findings and future work.
+
+The rest of the report is structured as following:
+Section \ref{sec:rw} reviews scholarly work across multiple themes. Section \ref{sec:Methodology} explains the methods used in the tests, designs, data and statistical tests. Section \ref{sec:Design} defines the architecture and

@@ -1,0 +1,7 @@
+\begin{abstract}
+Data centers in Ireland are projected to consume about 32\% of Ireland's national electricity by 2026 \citep{iea2023datacentres}. Even if grid carbon intensity ($\text{gCO}_2\text{eq/kWh}$) changes throughout the day, general cloud auto scalers depend only on performance metrics such as CPU utilization and not on provisioning emissions. The goal of this research is to find if realtime grid carbon intensity signals can help cloud auto scaling to reduce carbon emissions without changing Service Level Objectives. Three controllers are designed, implemented and evaluated against a baseline. The tests in this research are coupled with UK NESO Carbon Intensity API traces with 200 task workloads in a $2\times2$ design crossing workload flexibility with carbon variance across eight random seeds. Carbon reduction ($ \le 0.0156$) across all conditions is statistically significant as proved by Wilcoxin signed rank tests. In flexible workloads, RLCS reduces emissions by 85.82\% (C1) and 86.12\% (C2) while maintaining 100.0\% SLO compliance at 0.09ms decision latency. TCS whereas cuts 
+21.26\% (C1) and 20.92\% (C2). SLO compliance drops to 50.0\% on flexible queues which shows that explicit penalty alignment is also important.
+
+\vspace{0.4em}
+\noindent\textbf{Keywords:} carbon-aware scheduling, cloud elasticity, auto-scaling, grid carbon intensity, service-level objectives, reinforcement learning, linear programming.
+\end{abstract}

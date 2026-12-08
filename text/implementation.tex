@@ -1,0 +1,81 @@
+%% text/implementation.tex
+%%
+
+%% ==============================
+\section{Implementation}
+\label{sec:Implementation}
+%% ==============================
+
+This section documents the implemented Python platform, detailing the technology stack, module layout, runtime isolation safeguards, and technical fixes applied during development.
+
+%% ==============================
+\subsection{Technology Stack and Module Organisation}
+\label{sec:impl_stack}
+%% ==============================
+
+The simulation core, scalers, evaluation scripts, and monitoring server are implemented in Python~3. Tables~\ref{tab:tech_stack} and~\ref{tab:module_structure} list the software libraries, external data sources, and repository modules comprising the completed artefact.
+
+\begin{table}[htbp]
+\centering
+\caption{Software technology stack and data sources used in the implementation.}
+\label{tab:tech_stack}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lllp{2.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Component} & \textbf{Tool / Library} & \textbf{Licence} & \textbf{Role} & \textbf{Usage in Platform} \\
+\midrule
+Core runtime & Python 3 & PSF & Engine & Slot-based simulator, task generator, and evaluation loop \\
+LP solver & PuLP 4.x + HiGHS & MIT & Optimisation & Receding-horizon LP allocation in \texttt{PCSScaler} \\
+RL framework & Stable-Baselines3 & MIT & RL training & PPO policy optimisation and deterministic inference \\
+RL backend & PyTorch & BSD & Neural net & \texttt{MlpPolicy} actor-critic networks \\
+RL interface & Gymnasium & MIT & Environment & Custom \texttt{CarbonScalerEnv} wrapper \\
+Statistics & SciPy & BSD & Testing & Paired Wilcoxon signed-rank hypothesis tests \\
+Numericals & NumPy & BSD & Arrays & Intraday SD calculation and mean/SD aggregation \\
+Visualisation & matplotlib & PSF & Charts & Generation of four evaluation PNG charts \\
+Web server & Flask & BSD & Dashboard & Live progress and result streaming on port 5000 \\
+Carbon data & UK NESO API & CC BY 4.0 & Telemetry & Half-hourly actual and forecast carbon intensity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Implemented repository modules and produced artefacts.}
+\label{tab:module_structure}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module / Artefact Path} & \textbf{Implemented Responsibility} \\
+\midrule
+\texttt{fetch\_carbon.py} & CLI tool (\texttt{--month}) fetching monthly carbon intensity via \texttt{urllib.request} \\
+\texttt{data/\allowbreak fetch\_\allowbreak carbon\_data.py} & Batch fetcher caching May--August 2024 JSON traces from NESO API \\
+\texttt{simulation/engine.py} & \texttt{SimulationEngine} (48-slot loop, \texttt{min\_for\_urgent} floor) and \texttt{generate\_tasks()} \\
+\texttt{simulation/environment.py} & \texttt{CarbonScalerEnv} Gymnasium environment for PPO training \\
+\texttt{scalers/baseline.py}, \texttt{tcs.py} & Fixed 20-server Baseline and three-band threshold scaler \\
+\texttt{scalers/pcs.py} & 12-slot PuLP 4.x + HiGHS receding-horizon LP controller \\
+\texttt{scalers/rlcs.py}, \texttt{train\_rlcs.py} & PPO training (100k timesteps) and deterministic inference wrapper \\
+\texttt{evaluation/\allowbreak run\_\allowbreak experiments.py} & Runs 128-trial factorial suite (\texttt{--month}) and writes \texttt{all\_results.json} \\
+\texttt{evaluation/\allowbreak statistical\_\allowbreak tests.py} & Computes Wilcoxon signed-rank tests and writes \texttt{statistical\_summary.json} \\
+\texttt{evaluation/\allowbreak plot\_\allowbreak results.py} & Produces \texttt{carbon\_reduction}, \texttt{slo\_compliance}, \texttt{latency}, and \texttt{summary} PNGs \\
+\texttt{server.py}, \texttt{dashboard/index.html} & Flask backend and live browser dashboard monitoring experiment runs \\
+\texttt{results/rlcs\_model.zip} & Frozen PPO policy weights trained on May 2024 day~1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ==============================
+\subsection{Reproducibility Safeguards and Resolved Challenges}
+\label{sec:impl_safeguards}
+%% ==============================
+
+Several engineering safeguards in \texttt{simulation/engine.py} and the surrounding scripts ensure reproducible comparisons across strategies:
+
+\begin{enumerate}[itemsep=2pt]
+    \item \textit{Task copying and safe queue eviction:} Each run in \texttt{SimulationEngine.run()} creates shallow copies of every task dictionary (\texttt{[t.copy() for t in self.tasks]}) so deadline decrements never leak between strategies. Dispatches and expirations iterate over slice copies (\texttt{pending[:]}) to avoid index-shift skips during in-place list removal.
+    \item \textit{Seeded task determinism:} \texttt{generate\_tasks()} resets Python's RNG seed per condition--seed cell, guaranteeing identical 200-task duration and deadline sequences across Baseline, TCS, PCS, and RLCS.
+    \item \textit{PuLP 4.x API migration:} In \texttt{scalers/pcs.py}, upgrading to PuLP~4.x required adopting \texttt{prob.add\_variable()} and \texttt{pulp.getSolver("HiGHS", msg=False)} instead of legacy 2.x constructors, plus guarding against \texttt{None} solver outputs.
+    \item \textit{RLCS action-index offset:} Because Gymnasium's \texttt{Discrete(20)} emits actions in $\{0,\dots,19\}$, \texttt{scalers/rlcs.py} and \texttt{CarbonScalerEnv.step()} enforce \texttt{int(action) + 1} so action $0$ maps to 1 server rather than 0 servers.
+    \item \textit{Single-request monthly API fetching:} Whereas daily loops in \texttt{data/\allowbreak fetch\_\allowbreak carbon\_data.py} risk throttling, \texttt{fetch\_carbon.py} requests complete month windows via the NESO date-range endpoint in one call.
+\end{enumerate}

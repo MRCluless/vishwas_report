@@ -1,0 +1,91 @@
+%% text/relatedwork.tex
+%%
+
+%% ==============================
+\section{Related Work}
+\label{sec:rw}
+%% ==============================
+
+Bringing grid carbon signals into cloud auto-scaling intersects data-centre energy accounting, carbon-aware workload shifting, elastic scaling, and sequential control. This section reviews 32 works across five themes, examining their strengths and limitations relative to SLO-constrained intra-site cloud elasticity.
+
+%% ==============================
+\subsection{Data-Centre Energy Footprint and Grid Carbon Signals}
+\label{sec:rw_footprint}
+%% ==============================
+
+Macro-level energy accounting establishes why operational scheduling matters. \citet{masanet2020recalibrating} recalibrated global data-centre demand between 2010 and 2018, showing that virtualisation and hyperscale consolidation kept energy growth modest (194 to 205~TWh) despite surging compute demand; however, their study precedes modern AI clusters and treats electricity consumption as carbon-uniform across time. Updating demand projections, \citet{iea2023datacentres} estimated 2022 global consumption at 240--340~TWh and projected that Irish data centres will consume roughly 32\% of national electricity by 2026. As an energy policy analysis, \citet{iea2023datacentres} provides clear motivation without offering scheduling algorithms.
+
+Looking at hardware lifecycles, \citet{gupta2021chasing} showed that manufacturing (embodied) carbon can outweigh operational power once facilities achieve low Power Usage Effectiveness (PUE), though their focus on hardware procurement does not address how deployed servers should scale across diurnal grid swings. At the cloud software tier, \citet{dodge2022measuring} measured Software Carbon Intensity (SCI) across cloud GPU instances, proving that runtime timing and region alter emissions significantly; yet their tool functions as an observational profiler rather than an automated scaler. Addressing this interface gap conceptually, \citet{bashir2021enabling} proposed virtualising the energy system to expose grid volatility directly to cloud applications, laying the architectural rationale tested empirically here.
+
+%% ==============================
+\subsection{Temporal and Spatial Carbon-Aware Workload Shifting}
+\label{sec:rw_shifting}
+%% ==============================
+
+Early carbon-aware schedulers relied on geographic migration or wholesale job deferral. \citet{zheng2020mitigating} shifted loads between data centres to absorb curtailed wind and solar power, though wide-area migration incurs network latency and data-residency issues. Taking an intra-site temporal approach, \citet{wiesner2021lets} delayed batch jobs to low-carbon windows across 2020 grid traces, achieving up to 33.7\% savings in California and 3--11\% across European grids. Their binary pause-and-resume model assumes jobs can stall with fixed allocations and omits elastic scaling and strict SLO deadlines.
+
+In production, \citet{radovanovic2022carbon} implemented Google's Carbon-Intelligent Compute Management using day-ahead carbon forecasts to build hourly Virtual Capacity Curves (VCCs) for flexible internal workloads. While proving temporal shaping at fleet scale, it operates on 24-hour aggregate shaping rather than contrasting slot-level elasticity controllers under strict deadlines. Formally analysing temporal deferral, \citet{lechowicz2023online} derived optimal competitive online pause-and-resume algorithms without future knowledge, yet binary execution cannot represent continuous server-count scaling.
+
+Expanding system interfaces, \citet{souza2023ecovisor} built \textit{Ecovisor} to operationalise virtualised energy control across multi-tenant servers and batteries, though focusing on power-interface isolation rather than controller benchmarking. Critically, \citet{sukprasert2024limitations} analysed three years of carbon traces across 123 cloud regions and found that practical shifting gains lie below theoretical limits, simple policies capture most available savings, and benefits narrow as grids decarbonise. Their work underscores the need to benchmark whether complex LP or RL scalers justify their overhead against simple thresholds.
+
+%% ==============================
+\subsection{Cloud Elasticity, Container Orchestration, and Carbon Scaling}
+\label{sec:rw_elasticity}
+%% ==============================
+
+Classical cloud elasticity prioritised power and financial cost over carbon intensity. \citet{beloglazov2012energy} proposed energy-aware VM consolidation heuristics balancing electricity savings against SLA violations, later implemented in \textit{OpenStack Neat} \citep{beloglazov2015openstack}. Both demonstrated dynamic capacity reduction but assumed constant grid emissions and relied on live VM migration. Taxonomising auto-scalers, \citet{loridobotran2014review} grouped controllers into static thresholds, control theory, queueing theory, time-series forecasting, and reinforcement learning, while \citet{qu2018autoscaling} extended this taxonomy to web applications under QoS limits without carbon telemetry.
+
+Connecting elasticity directly to grid carbon, \citet{hanafy2023carbonscaler} introduced \textit{CarbonScaler}, scaling Kubernetes batch workers proportionally to carbon intensity and saving 51\% over carbon-agnostic execution and 37\% over suspend-resume. CarbonScaler validated server count as an effective carbon lever, yet it relies on offline job profiling, tests only elastic batch jobs without strict SLO deadlines, and evaluates a single scaling heuristic. \citet{hanafy2024going} later examined cost--carbon trade-offs (\textit{Going Green for Less Green}), showing that unrestrained scaling during clean windows can raise cloud billing unless constrained.
+
+In Kubernetes scheduling, \citet{piontek2024carbon} built a scheduler extender time-shifting non-critical pods using historical generation forecasts, while \citet{bahreini2024caspian} proposed \textit{Caspian} to route workloads across multi-cluster Kubernetes deployments for $\sim$33\% carbon cuts within QoS deadlines. However, \citet{piontek2024carbon} focus on single-job deferral and \citet{bahreini2024caspian} depend on cross-cluster spatial dispatch rather than intra-site server elasticity across mixed flexible and strict queues.
+
+%% ==============================
+\subsection{Predictive Optimisation and Reinforcement Learning Scheduling}
+\label{sec:rw_opt_rl}
+%% ==============================
+
+Proactive elasticity typically relies on model-predictive optimisation or reinforcement learning. \citet{kusic2009power} framed virtualised server sizing as Limited Lookahead Control (MPC) accounting for switching costs, and \citet{roy2011efficient} paired ARMA demand forecasting with MPC autoscaling to meet QoS ahead of workload spikes. Both establish the receding-horizon foundation for our PCS controller without incorporating grid carbon forecasts. In carbon-aware mathematical optimisation, \citet{wang2022electricity} formulated joint electricity-price and carbon-aware task scheduling across geo-distributed data centres, demonstrating theoretical optimality while highlighting the need for fast per-slot solves and explicit deadline protection.
+
+In deep reinforcement learning, \citet{mao2016resource} (\textit{DeepRM}) showed neural policy-gradient agents can learn cluster scheduling policies directly from experience. Following Proximal Policy Optimisation (PPO) \citep{schulman2017ppo}, which stabilises policy updates via a clipped surrogate objective, \citet{rossi2019horizontal} coordinated horizontal and vertical container scaling via RL. Surveying RL autoscalers, \citet{gari2021reinforcement} cautioned that state dimensionality, training stability, and reward specification heavily govern production reliability.
+
+Applying RL to carbon objectives, \citet{yang2022carbon} combined Lyapunov drift-plus-penalty queueing with carbon-aware scheduling, achieving 54\% emission reductions on AI training jobs with analytical queue stability under stationary arrival assumptions and inter-site routing. \citet{wang2023reinforcement} proposed ERLFC, an Actor-Critic scheduler routing tasks across federated cloud sites using energy mix and queue depth for $1.26\times$ emission reductions, though operating across sites rather than scaling intra-site capacity. Finally, \citet{qiu2023aware} presented \textit{AWARE}, employing meta-learning and safe online serving to prevent SLO collapses in production RL autoscaling; while carbon-blind, its focus on SLO safety directly motivates our asymmetric missed-task reward penalty.
+
+%% ==============================
+\subsection{Systematic Reviews, Testbeds, and the Energy--SLO Tension}
+\label{sec:rw_reviews}
+%% ==============================
+
+Systematic reviews highlight the unresolved balance between energy savings and service reliability. \citet{gill2019taxonomy} delivered a 360-degree sustainable cloud taxonomy identifying QoS--energy balancing and smart-grid integration as open priorities. Reviewing 87 energy-management studies, \citet{panwar2022systematic} documented wide energy reductions across heuristics (5.4--90\%), metaheuristics (7.68--97\%), statistical methods (5.4--84\%), and machine learning (1.6--88.5\%), identifying SLA violations and forecast uncertainty as the central unresolved challenge. To standardise carbon-aware testing, \citet{wiesner2024vessim} introduced \textit{Vessim} for co-simulating compute workloads with renewable microgrids; for paired factorial controller benchmarking and RL training, however, a deterministic slot-level simulator coupled directly to Gymnasium is more appropriate.
+
+%% ==============================
+\subsection{Synthesis and Research Gap}
+\label{sec:rw_gap}
+%% ==============================
+
+Table~\ref{tab:rw_positioning} positions key prior works relative to this study. While existing research confirms that grid carbon intensity varies exploitable amounts \citep{wiesner2021lets,dodge2022measuring,radovanovic2022carbon} and that elastic scaling outperforms binary pause-and-resume \citep{hanafy2023carbonscaler}, three gaps persist: carbon-scaling studies omit strict short-horizon deadlines; RL and LP carbon studies target federated inter-site routing rather than intra-site elasticity; and no study benchmarks threshold rules, receding-horizon LP, and PPO-RL side by side under a controlled $2\times2$ factorial design with non-parametric significance testing. Answering RQ1--RQ4 addresses this gap.
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning of representative related works relative to this research.}
+\label{tab:rw_positioning}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{2.5cm}p{2.0cm}p{2.3cm}p{2.8cm}X@{}}
+\toprule
+\textbf{Study} & \textbf{Venue / Year} & \textbf{Control Paradigm} & \textbf{Primary Strength} & \textbf{Gap Addressed Here} \\
+\midrule
+\citet{wiesner2021lets} & Middleware '21 & Temporal deferral & Grid-dependent shifting (3--33.7\%) & Binary deferral only; no elastic scaling or strict SLOs \\
+\citet{radovanovic2022carbon} & IEEE TPWRS '22 & Day-ahead VCC & Fleet-scale validation at Google & 24-h batch shaping; no multi-controller benchmark \\
+\citet{hanafy2023carbonscaler} & SIGMETRICS '23 & Proportional scaling & Server elasticity lever (51\% vs.\ baseline) & Batch only; offline profiling; no LP/RL comparison \\
+\citet{sukprasert2024limitations} & EuroSys '24 & Spatiotemporal traces & Practical bounds across 123 regions & Evaluates shifting ceilings, not SLO-aware RL/LP \\
+\citet{wang2022electricity} & I\&CPS Asia '22 & Electricity--carbon MILP & Multi-site scheduling optimality & Geo-distributed routing, not single-site scaling \\
+\citet{yang2022carbon} & GLOBECOM '22 & Lyapunov + RL & Queue stability; 54\% savings & Stationary arrivals; inter-site network routing \\
+\citet{wang2023reinforcement} & J.\ Cloud Comp.\ '23 & Actor-Critic (ERLFC) & Multi-signal carbon routing ($1.26\times$) & Cross-site routing rather than intra-site elasticity \\
+\citet{qiu2023aware} & USENIX ATC '23 & Meta-RL autoscaling & Safe online RL serving & Performance/SLO only; carbon-blind \\
+\citet{piontek2024carbon} & J.\ Supercomp.\ '24 & K8s greedy shifting & Kubernetes scheduler extender & Single-job deferral; no LP/RL comparison \\
+\citet{bahreini2024caspian} & MASCOTS '24 & Multi-cluster K8s & $\sim$33\% carbon cut under QoS & Multi-cluster spatial routing, not intra-site \\
+\citet{panwar2022systematic} & J.\ Cloud Comp.\ '22 & Review (87 papers) & Maps energy--SLO tension & No empirical benchmark of TCS, PCS, and RLCS \\
+\midrule
+\textbf{This Research} & \textbf{NCI MSc '26} & \textbf{TCS + PCS + RLCS} & \textbf{$2\times2$ factorial design (128 runs)} & \textbf{Unified SLO + Wilcoxon tests ($p \le 0.0156$)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
