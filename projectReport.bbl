@@ -1,0 +1,180 @@
+\begin{thebibliography}{xx}
+
+\harvarditem[Bahreini et~al.]{Bahreini, Tantawi \harvardand\ Tardieu}{2024}{bahreini2024caspian}
+Bahreini, T., Tantawi, A.~N. \harvardand\ Tardieu, O.  \harvardyearleft 2024\harvardyearright .
+\newblock Caspian: A carbon-aware workload scheduler in multi-cluster {Kubernetes} environments, {\em 2024 32nd International Conference on Modeling, Analysis and Simulation of Computer and Telecommunication Systems (MASCOTS)}, IEEE, pp.~1--8.
+\newblock DOI: 10.1109/MASCOTS64422.2024.10786568.
+
+\harvarditem[Bashir et~al.]{Bashir, Guo, Hajiesmaili, Irwin, Shenoy, Sitaraman, Souza \harvardand\ Wierman}{2021}{bashir2021enabling}
+Bashir, N., Guo, T., Hajiesmaili, M., Irwin, D., Shenoy, P., Sitaraman, R., Souza, A. \harvardand\ Wierman, A.  \harvardyearleft 2021\harvardyearright .
+\newblock Enabling sustainable clouds: The case for virtualizing the energy system, {\em Proceedings of the ACM Symposium on Cloud Computing (SoCC '21)}, ACM, pp.~1--15.
+\newblock DOI: 10.1145/3472883.3487009.
+
+\harvarditem[Beloglazov et~al.]{Beloglazov, Abawajy \harvardand\ Buyya}{2012}{beloglazov2012energy}
+Beloglazov, A., Abawajy, J.~H. \harvardand\ Buyya, R.  \harvardyearleft 2012\harvardyearright .
+\newblock Energy-aware resource allocation heuristics for efficient management of data centers for cloud computing, {\em Future Generation Computer Systems} {\bf 28}(5):~755--768.
+\newblock DOI: 10.1016/j.future.2011.04.017.
+
+\harvarditem{Beloglazov \harvardand\ Buyya}{2015}{beloglazov2015openstack}
+Beloglazov, A. \harvardand\ Buyya, R.  \harvardyearleft 2015\harvardyearright .
+\newblock {OpenStack Neat}: A framework for dynamic and energy-efficient consolidation of virtual machines in {OpenStack} clouds, {\em Concurrency and Computation: Practice and Experience} {\bf 27}(5):~1310--1333.
+\newblock DOI: 10.1002/cpe.3314.
+
+\harvarditem[Dodge et~al.]{Dodge, Prewitt, Tachet~des Combes, Odmark, Schwartz, Strubell, Luccioni, Smith, DeCario \harvardand\ Buchanan}{2022}{dodge2022measuring}
+Dodge, J., Prewitt, T., Tachet~des Combes, R., Odmark, E., Schwartz, R., Strubell, E., Luccioni, A.~S., Smith, N.~A., DeCario, N. \harvardand\ Buchanan, W.  \harvardyearleft 2022\harvardyearright .
+\newblock Measuring the carbon intensity of {AI} in cloud instances, {\em Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency (FAccT '22)}, ACM, pp.~1877--1894.
+\newblock DOI: 10.1145/3531146.3533234.
+
+\harvarditem[Gar{\'\i} et~al.]{Gar{\'\i}, Monge, Pacini, Mateos \harvardand\ Garino}{2021}{gari2021reinforcement}
+Gar{\'\i}, Y., Monge, D.~A., Pacini, E., Mateos, C. \harvardand\ Garino, C. G.~G.  \harvardyearleft 2021\harvardyearright .
+\newblock Reinforcement learning-based application autoscaling in the cloud: A survey, {\em Engineering Applications of Artificial Intelligence} {\bf 102}:~104288.
+\newblock DOI: 10.1016/j.engappai.2021.104288.
+
+\harvarditem{Gill \harvardand\ Buyya}{2019}{gill2019taxonomy}
+Gill, S.~S. \harvardand\ Buyya, R.  \harvardyearleft 2019\harvardyearright .
+\newblock A taxonomy and future directions for sustainable cloud computing: 360 degree view, {\em ACM Computing Surveys} {\bf 51}(5):~1--38.
+\newblock Article 104, DOI: 10.1145/3241038.
+
+\harvarditem[Gupta et~al.]{Gupta, Kim, Lee, Tse, Lee, Wei, Brooks \harvardand\ Wu}{2021}{gupta2021chasing}
+Gupta, U., Kim, Y.~G., Lee, S., Tse, J., Lee, H.-H.~S., Wei, G.-Y., Brooks, D.~M. \harvardand\ Wu, C.-J.  \harvardyearleft 2021\harvardyearright .
+\newblock Chasing carbon: The elusive environmental footprint of computing, {\em Proceedings of the 27th IEEE International Symposium on High-Performance Computer Architecture (HPCA)}, IEEE, pp.~854--867.
+\newblock DOI: 10.1109/HPCA51647.2021.00076.
+
+\harvarditem[Hanafy et~al.]{Hanafy, Liang, Bashir, Irwin \harvardand\ Shenoy}{2023}{hanafy2023carbonscaler}
+Hanafy, W.~A., Liang, Q., Bashir, N., Irwin, D. \harvardand\ Shenoy, P.  \harvardyearleft 2023\harvardyearright .
+\newblock {CarbonScaler}: Leveraging cloud workload elasticity for optimizing carbon-efficiency, {\em Proceedings of the ACM on Measurement and Analysis of Computing Systems} {\bf 7}(3):~1--28.
+\newblock Article 57, DOI: 10.1145/3626788.
+
+\harvarditem[Hanafy et~al.]{Hanafy, Liang, Bashir, Souza, Irwin \harvardand\ Shenoy}{2024}{hanafy2024going}
+Hanafy, W.~A., Liang, Q., Bashir, N., Souza, A., Irwin, D. \harvardand\ Shenoy, P.  \harvardyearleft 2024\harvardyearright .
+\newblock Going green for less green: Optimizing the cost of reducing cloud carbon emissions, {\em Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 3 (ASPLOS '24)}, ACM, pp.~479--496.
+
+\harvarditem{Huangfu \harvardand\ Hall}{2018}{huangfu2018parallelizing}
+Huangfu, Q. \harvardand\ Hall, J. A.~J.  \harvardyearleft 2018\harvardyearright .
+\newblock Parallelizing the dual revised simplex method, {\em Mathematical Programming Computation} {\bf 10}(1):~119--142.
+\newblock DOI: 10.1007/s12532-017-0130-5.
+
+\harvarditem{{International Energy Agency (IEA)}}{2023}{iea2023datacentres}
+{International Energy Agency (IEA)}  \harvardyearleft 2023\harvardyearright .
+\newblock Data centres and data transmission networks, {\em Technical report}, International Energy Agency, Paris.
+
+\harvarditem[Kusic et~al.]{Kusic, Kephart, Hanson, Kandasamy \harvardand\ Jiang}{2009}{kusic2009power}
+Kusic, D., Kephart, J.~O., Hanson, J.~E., Kandasamy, N.~G. \harvardand\ Jiang, G.  \harvardyearleft 2009\harvardyearright .
+\newblock Power and performance management of virtualized computing environments via lookahead control, {\em Cluster Computing} {\bf 12}(1):~1--15.
+\newblock DOI: 10.1007/s10586-008-0070-y.
+
+\harvarditem[Lechowicz et~al.]{Lechowicz, Christianson, Zuo, Bashir, Hajiesmaili, Wierman \harvardand\ Shenoy}{2023}{lechowicz2023online}
+Lechowicz, A., Christianson, N., Zuo, J., Bashir, N., Hajiesmaili, M., Wierman, A. \harvardand\ Shenoy, P.  \harvardyearleft 2023\harvardyearright .
+\newblock The online pause and resume problem: Optimal algorithms and an application to carbon-aware load shifting, {\em Proceedings of the ACM on Measurement and Analysis of Computing Systems} {\bf 7}(3):~1--32.
+\newblock Article 45.
+
+\harvarditem[Lorido-Botr{\'a}n et~al.]{Lorido-Botr{\'a}n, Miguel-Alonso \harvardand\ Lozano}{2014}{loridobotran2014review}
+Lorido-Botr{\'a}n, T., Miguel-Alonso, J. \harvardand\ Lozano, J.~A.  \harvardyearleft 2014\harvardyearright .
+\newblock A review of auto-scaling techniques for elastic applications in cloud environments, {\em Journal of Grid Computing} {\bf 12}(4):~559--592.
+\newblock DOI: 10.1007/s10723-014-9314-7.
+
+\harvarditem[Mao et~al.]{Mao, Alizadeh, Menache \harvardand\ Kandula}{2016}{mao2016resource}
+Mao, H., Alizadeh, M., Menache, I. \harvardand\ Kandula, S.  \harvardyearleft 2016\harvardyearright .
+\newblock Resource management with deep reinforcement learning, {\em Proceedings of the 15th ACM Workshop on Hot Topics in Networks (HotNets '16)}, ACM, pp.~50--56.
+\newblock DOI: 10.1145/3005745.3005750.
+
+\harvarditem[Masanet et~al.]{Masanet, Shehabi, Lei, Smith \harvardand\ Koomey}{2020}{masanet2020recalibrating}
+Masanet, E., Shehabi, A., Lei, N., Smith, S. \harvardand\ Koomey, J.  \harvardyearleft 2020\harvardyearright .
+\newblock Recalibrating global data center energy-use estimates, {\em Science} {\bf 367}(6481):~984--986.
+\newblock DOI: 10.1126/science.aba3758.
+
+\harvarditem[Panwar et~al.]{Panwar, Rauthan \harvardand\ Barthwal}{2022}{panwar2022systematic}
+Panwar, S.~S., Rauthan, M. M.~S. \harvardand\ Barthwal, V.  \harvardyearleft 2022\harvardyearright .
+\newblock A systematic review on effective energy utilization management strategies in cloud data centers, {\em Journal of Cloud Computing} {\bf 11}(1):~1--29.
+\newblock Article 95, DOI: 10.1186/s13677-022-00368-5.
+
+\harvarditem[Piontek et~al.]{Piontek, Haghshenas \harvardand\ Aiello}{2024}{piontek2024carbon}
+Piontek, T., Haghshenas, K. \harvardand\ Aiello, M.  \harvardyearleft 2024\harvardyearright .
+\newblock Carbon emission-aware job scheduling for {Kubernetes} deployments, {\em The Journal of Supercomputing} {\bf 80}(1):~549--569.
+\newblock DOI: 10.1007/s11227-023-05506-7.
+
+\harvarditem[Qiu et~al.]{Qiu, Mao, Wang, Franke, Youssef, Kalbarczyk, Ba{\c{s}}ar \harvardand\ Iyer}{2023}{qiu2023aware}
+Qiu, H., Mao, W., Wang, C., Franke, H., Youssef, A., Kalbarczyk, Z.~T., Ba{\c{s}}ar, T. \harvardand\ Iyer, R.~K.  \harvardyearleft 2023\harvardyearright .
+\newblock {AWARE}: Automate workload autoscaling with reinforcement learning in production cloud systems, {\em 2023 USENIX Annual Technical Conference (USENIX ATC '23)}, USENIX Association, Boston, MA, pp.~387--402.
+
+\harvarditem[Qu et~al.]{Qu, Calheiros \harvardand\ Buyya}{2018}{qu2018autoscaling}
+Qu, C., Calheiros, R.~N. \harvardand\ Buyya, R.  \harvardyearleft 2018\harvardyearright .
+\newblock Auto-scaling web applications in clouds: A taxonomy and survey, {\em ACM Computing Surveys} {\bf 51}(4):~1--33.
+\newblock Article 73, DOI: 10.1145/3148149.
+
+\harvarditem[Radovanovi{\'c} et~al.]{Radovanovi{\'c}, Koningstein, Schneider, Chen, Duarte, Roy, Xiao, Haridasan, Hung, Care, Talukdar, Mullen, Smith, Cottman \harvardand\ Cirne}{2022}{radovanovic2022carbon}
+Radovanovi{\'c}, A., Koningstein, R., Schneider, I., Chen, B., Duarte, A., Roy, B., Xiao, D., Haridasan, M., Hung, P., Care, N., Talukdar, S., Mullen, E., Smith, K., Cottman, M. \harvardand\ Cirne, W.  \harvardyearleft 2022\harvardyearright .
+\newblock Carbon-aware computing for datacenters, {\em IEEE Transactions on Power Systems} {\bf 38}(2):~1270--1280.
+\newblock DOI: 10.1109/TPWRS.2022.3173250.
+
+\harvarditem[Raffin et~al.]{Raffin, Hill, Gleave, Kanervisto, Ernestus \harvardand\ Dormann}{2021}{raffin2021stable}
+Raffin, A., Hill, A., Gleave, A., Kanervisto, A., Ernestus, M. \harvardand\ Dormann, N.  \harvardyearleft 2021\harvardyearright .
+\newblock {Stable-Baselines3}: Reliable reinforcement learning implementations, {\em Journal of Machine Learning Research} {\bf 22}(268):~1--8.
+
+\harvarditem[Rossi et~al.]{Rossi, Nardelli \harvardand\ Cardellini}{2019}{rossi2019horizontal}
+Rossi, F., Nardelli, M. \harvardand\ Cardellini, V.  \harvardyearleft 2019\harvardyearright .
+\newblock Horizontal and vertical scaling of container-based applications using reinforcement learning, {\em 2019 IEEE 12th International Conference on Cloud Computing (CLOUD)}, IEEE, pp.~329--338.
+\newblock DOI: 10.1109/CLOUD.2019.00061.
+
+\harvarditem[Roy et~al.]{Roy, Dubey \harvardand\ Gokhale}{2011}{roy2011efficient}
+Roy, N., Dubey, A. \harvardand\ Gokhale, A.  \harvardyearleft 2011\harvardyearright .
+\newblock Efficient autoscaling in the cloud using predictive models for workload forecasting, {\em Proceedings of the 2011 IEEE 4th International Conference on Cloud Computing (CLOUD)}, IEEE, pp.~500--507.
+\newblock DOI: 10.1109/CLOUD.2011.42.
+
+\harvarditem[Schulman et~al.]{Schulman, Wolski, Dhariwal, Radford \harvardand\ Klimov}{2017}{schulman2017ppo}
+Schulman, J., Wolski, F., Dhariwal, P., Radford, A. \harvardand\ Klimov, O.  \harvardyearleft 2017\harvardyearright .
+\newblock Proximal policy optimization algorithms, {\em arXiv preprint arXiv:1707.06347} .
+
+\harvarditem[Souza et~al.]{Souza, Bashir, Murillo, Hanafy, Liang, Irwin \harvardand\ Shenoy}{2023}{souza2023ecovisor}
+Souza, A., Bashir, N., Murillo, J., Hanafy, W.~A., Liang, Q., Irwin, D. \harvardand\ Shenoy, P.~J.  \harvardyearleft 2023\harvardyearright .
+\newblock Ecovisor: A virtual energy system for carbon-efficient applications, {\em Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2 (ASPLOS '23)}, ACM, pp.~252--265.
+\newblock DOI: 10.1145/3575693.3575709.
+
+\harvarditem[Sukprasert et~al.]{Sukprasert, Souza, Bashir, Irwin \harvardand\ Shenoy}{2024}{sukprasert2024limitations}
+Sukprasert, T., Souza, A., Bashir, N., Irwin, D. \harvardand\ Shenoy, P.  \harvardyearleft 2024\harvardyearright .
+\newblock On the limitations of carbon-aware temporal and spatial workload shifting in the cloud, {\em Proceedings of the Nineteenth European Conference on Computer Systems (EuroSys '24)}, ACM, pp.~924--941.
+\newblock DOI: 10.1145/3627703.3650079.
+
+\harvarditem[Towers et~al.]{Towers, Kwiatkowski, Terry, Balis, De~Cola, Deleu, Goul{\~a}o, Kallinteris, Krimmel, KG, Perez-Vicente, Pierr{\'e}, Schulhoff, Tai, Tan \harvardand\ Younis}{2024}{towers2024gymnasium}
+Towers, M., Kwiatkowski, A., Terry, J.~K., Balis, J.~U., De~Cola, G., Deleu, T., Goul{\~a}o, M., Kallinteris, A., Krimmel, M., KG, A., Perez-Vicente, R. D.~L., Pierr{\'e}, A., Schulhoff, S.~V., Tai, J.~J., Tan, H. \harvardand\ Younis, O.~G.  \harvardyearleft 2024\harvardyearright .
+\newblock Gymnasium: A standard interface for reinforcement learning environments, {\em arXiv preprint arXiv:2407.17032} .
+
+\harvarditem[Wang et~al.]{Wang, Liu, Cheng, Ding \harvardand\ Wang}{2022}{wang2022electricity}
+Wang, P., Liu, W., Cheng, M., Ding, Z. \harvardand\ Wang, Y.  \harvardyearleft 2022\harvardyearright .
+\newblock Electricity and carbon-aware task scheduling in geo-distributed internet data centers, {\em 2022 IEEE/IAS Industrial and Commercial Power System Asia (I\&CPS Asia)}, IEEE, pp.~1416--1421.
+\newblock DOI: 10.1109/ICPSAsia55496.2022.9949832.
+
+\harvarditem[Wang et~al.]{Wang, Chen, Bai, Gao, Tao, Bond \harvardand\ Mulvenna}{2023}{wang2023reinforcement}
+Wang, Z., Chen, S., Bai, L., Gao, J., Tao, J., Bond, R.~R. \harvardand\ Mulvenna, M.~D.  \harvardyearleft 2023\harvardyearright .
+\newblock Reinforcement learning based task scheduling for environmentally sustainable federated cloud computing, {\em Journal of Cloud Computing} {\bf 12}(1):~1--18.
+\newblock Article 174, DOI: 10.1186/s13677-023-00553-0.
+
+\harvarditem[Wiesner et~al.]{Wiesner, Behnke, Kilian, Steinke \harvardand\ Kao}{2024}{wiesner2024vessim}
+Wiesner, P., Behnke, I., Kilian, P., Steinke, M. \harvardand\ Kao, O.  \harvardyearleft 2024\harvardyearright .
+\newblock Vessim: A testbed for carbon-aware applications and systems, {\em Proceedings of the 3rd Workshop on Sustainable Computer Systems (HotCarbon '24)}, ACM.
+
+\harvarditem[Wiesner et~al.]{Wiesner, Behnke, Scheinert, Gontarska \harvardand\ Thamsen}{2021}{wiesner2021lets}
+Wiesner, P., Behnke, I., Scheinert, D., Gontarska, K. \harvardand\ Thamsen, L.  \harvardyearleft 2021\harvardyearright .
+\newblock Let's wait awhile: How temporal workload shifting can reduce carbon emissions in the cloud, {\em Proceedings of the 22nd International Middleware Conference (Middleware '21)}, ACM, Qu{\'e}bec City, Canada, pp.~260--272.
+\newblock DOI: 10.1145/3464298.3493399.
+
+\harvarditem{Wilcoxon}{1945}{wilcoxon1945individual}
+Wilcoxon, F.  \harvardyearleft 1945\harvardyearright .
+\newblock Individual comparisons by ranking methods, {\em Biometrics Bulletin} {\bf 1}(6):~80--83.
+
+\harvarditem[Wohlin et~al.]{Wohlin, Runeson, H{\"o}st, Ohlsson, Regnell \harvardand\ Wessl{\'e}n}{2012}{wohlin2012experimentation}
+Wohlin, C., Runeson, P., H{\"o}st, M., Ohlsson, M.~C., Regnell, B. \harvardand\ Wessl{\'e}n, A.  \harvardyearleft 2012\harvardyearright .
+\newblock {\em Experimentation in Software Engineering}, Springer, Berlin.
+\newblock DOI: 10.1007/978-3-642-29044-2.
+
+\harvarditem[Yang et~al.]{Yang, Huang-Fu \harvardand\ Fu}{2022}{yang2022carbon}
+Yang, C.-S., Huang-Fu, C.-C. \harvardand\ Fu, I.-K.  \harvardyearleft 2022\harvardyearright .
+\newblock Carbon-neutralized task scheduling for green computing networks, {\em Proceedings of the IEEE Global Communications Conference (GLOBECOM)}, IEEE.
+\newblock DOI: 10.1109/GLOBECOM48099.2022.10001542; arXiv:2209.02875.
+
+\harvarditem[Zheng et~al.]{Zheng, Chien \harvardand\ Suh}{2020}{zheng2020mitigating}
+Zheng, J., Chien, A.~A. \harvardand\ Suh, S.  \harvardyearleft 2020\harvardyearright .
+\newblock Mitigating curtailment and carbon emissions through load migration between data centers, {\em Joule} {\bf 4}(10):~2208--2222.
+\newblock DOI: 10.1016/j.joule.2020.08.001.
+
+\end{thebibliography}
